@@ -1,0 +1,19 @@
+# Test execution report — 2026-12-06
+
+## Automated regression
+
+- Results of the first CI run in this repository are added after the run.
+- Local run before publishing: **29 passed, 0 failed** (Chromium).
+
+## Findings fixed during testing
+
+| Finding | Found by | Fix | Regression test |
+| --- | --- | --- | --- |
+| Using a tip or checking one task reset the typed input and feedback of all other tasks in the round. | Screenshot review for the README | Only the changed task card is redrawn. | *a tip or check on one task keeps the input and feedback of the others* |
+| Round labels and the example heading had too little colour contrast (3.5 to 3.8 : 1). | axe WCAG 2 AA scan | Darker round colours (at least 4.5 : 1). | *has no automatically detectable WCAG 2 A/AA violations* |
+| The star rating used `aria-label` on an element without a role. | axe | `role="img"` with "x von 3 Sternen". | same |
+| Using the common denominator without expanding the numerator (5/6 − 1/4 → 4/12) was not recognised as a typical mistake. | Mistake diagnosis test | Diagnosis also checks the least common denominator. | *task 7: 4/12 is explained* |
+
+## Manual checks
+
+The manual checklist in [TEST_PLAN.md](TEST_PLAN.md) (real phone, audio, private window, live page) has not been executed yet. This report does not claim that the live page has been verified on real devices.

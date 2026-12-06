@@ -1,0 +1,14 @@
+{
+  "name": "fractions-self-check",
+  "private": true,
+  "description": "Development tooling for Die Brüche-Show. The app itself has no dependencies.",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "serve": "python3 -m http.server 4173 --bind 127.0.0.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.49.0"
+  }
+}

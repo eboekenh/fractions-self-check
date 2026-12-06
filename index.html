@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Die Brüche-Show</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the printed homework sheet, friendly and calm.
+   IDEA: the worksheet "Brüche-Show" as a living page: same header, boxes and numbered cards.
+   PICTURE: navy stage header with orange pill, round cards like the Wochenplan.
+   COLOUR and TYPE: navy #0f527c, orange #f6b25e, cream boxes, one colour per round; Noto Sans bold.
+   LAYOUT: one paper column, header, Wochenplan, round box, task cards, Show-Check. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#0b1620);--paper:light-dark(#fff,#13222f);--ink:light-dark(#1d3550,#e8eef5);--mut:light-dark(#5a6f85,#9fb2c6);--line:light-dark(#d9dee5,#2a4258);--navy:#0f527c;--gold:#f6b25e;--cream:light-dark(#fff0d6,#2b2618);--cream2:light-dark(#fff6e8,#221f15);--ok:#1f7a5f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.paper{max-width:820px;margin:0 auto;background:var(--paper);padding:20px clamp(14px,4vw,40px) 30px;min-height:100vh}
+@media(min-width:860px){.paper{margin:24px auto;border-radius:18px;box-shadow:0 10px 40px rgba(15,82,124,.12);min-height:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="paper">
+
+<style>
+.hdr{position:relative;background:var(--navy);color:#fff;border-radius:22px;text-align:center;padding:22px 20px 34px;margin:0 6px}
+.hdr::before,.hdr::after{content:"";position:absolute;bottom:-14px;width:54px;height:54px;border-radius:50%;background:var(--navy)}
+.hdr::before{left:-8px}.hdr::after{right:-8px}
+.hdr h1{margin:0;font-size:clamp(20px,5.6vw,42px);white-space:nowrap;line-height:1.05;font-weight:800;letter-spacing:.5px;position:relative;z-index:1}
+.hdr .sub{font-size:13px;opacity:.9;margin-top:6px;position:relative;z-index:1}
+.dt{position:absolute;border-radius:50%}
+.pill{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);background:var(--gold);color:#1d3550;font-weight:800;font-size:14px;padding:6px 20px;border-radius:20px;white-space:nowrap;z-index:2}
+.spot{margin-top:38px;background:var(--cream2);border-radius:16px;padding:14px 18px}
+.spot .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.spot b{color:var(--ink);font-size:15px}
+.spot .big{font-size:22px;font-weight:800;color:var(--navy)}
+:root[data-theme=dark] .spot .big{color:var(--gold)}
+.mbar{height:14px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:8px}
+.mfill{height:100%;width:0;background:var(--gold);border-radius:8px;transition:width .6s}
+</style>
+<header class="hdr">
+  <span class="dt" style="width:8px;height:8px;background:var(--gold);left:9%;top:26px"></span><span class="dt" style="width:6px;height:6px;background:#fff;left:5%;top:70px"></span>
+  <span class="dt" style="width:8px;height:8px;background:var(--gold);right:9%;top:30px"></span><span class="dt" style="width:6px;height:6px;background:#fff;right:5%;top:72px"></span>
+  <h1>🎤 DIE BRÜCHE-SHOW 🎉</h1>
+  <div class="sub">GLEICHNAMIG · UNGLEICHNAMIG · MULTIPLIZIEREN · DIVIDIEREN</div>
+  <span class="pill">SELBST PRÜFEN · GANZ IN RUHE</span>
+</header>
+<section class="spot" aria-label="Spotlight-Punkte">
+  <div class="row"><span><b>🔦 SPOTLIGHT</b> &nbsp;<span class="big" id="pts">0</span> / 160 Punkte</span><span id="next"></span></div>
+  <div class="mbar"><div class="mfill" id="mfill"></div></div>
+</section>
+
+<style>
+h3.sec{font-size:17px;font-weight:800;margin:22px 0 10px;letter-spacing:.3px}
+.plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.plan{grid-template-columns:minmax(0,1fr)}}
+.pc{background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:12px;text-align:left;min-height:58px}
+.pc[aria-selected=true]{border-color:var(--c);box-shadow:inset 0 0 0 1.5px var(--c)}
+.rp{flex:none;background:var(--c);color:#fff;font-weight:800;font-size:12px;padding:6px 12px;border-radius:9px;white-space:nowrap}
+.pc b{font-size:15px;line-height:1.25}
+.pc .cnt{margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap}
+.pc .cnt.full{color:var(--ok);font-weight:800}
+.howto{font-size:14px;color:var(--mut);margin:12px 0 0}
+</style>
+<h3 class="sec">DEIN WOCHENPLAN</h3>
+<nav class="plan" id="tabs" role="tablist" aria-label="Runden"></nav>
+<p class="howto">Rechne auf Papier und schreibe dein Ergebnis oben und unten in den Bruch. Falsch ist nicht schlimm: Versuchen gehört dazu.</p>
+
+<style>
+.rh{display:flex;align-items:center;gap:16px;margin:26px 0 12px;flex-wrap:wrap}
+.rh h2{margin:0;font-size:clamp(22px,4vw,28px);font-weight:800}
+.box{background:var(--cream);border-radius:16px;padding:16px 18px}
+.why{display:flex;gap:14px;align-items:flex-start;font-size:14.5px}
+.why p{margin:0}
+.kp{flex:none;color:#fff;font-weight:800;font-size:12px;padding:7px 12px;border-radius:9px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:14px}
+@media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}.why{flex-direction:column;gap:8px}}
+.lbl{font-weight:800;font-size:13px;margin-bottom:8px}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:8px}
+.steps .n{flex:none;width:22px;height:22px;border-radius:7px;color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center}
+.ex{background:var(--paper);border-radius:12px;padding:12px 14px;font-size:15px;line-height:2}
+.ex .lb{font-weight:800;font-size:13px;line-height:1.4}
+.merke{border-top:1px solid #e8c48f;margin-top:10px;padding-top:9px;font-size:13px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 2px;font-weight:800}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 3px 1px}
+.fr span:last-child{padding-top:1px}
+.small .fr{font-size:.82em;font-weight:700}
+</style>
+<main id="main"></main>
+
+<style>
+.task{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;display:flex;gap:14px}
+.task.done{border-color:var(--ok)}
+.task.shown{border-color:var(--gold)}
+.tn{flex:none;width:44px;height:44px;border-radius:12px;color:#fff;font-weight:800;font-size:19px;display:grid;place-items:center}
+.tb{flex:1}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.q{font-size:23px;font-weight:800}
+.q.word{font-size:16px;line-height:1.55;flex:1 1 260px}
+.stars{margin-left:auto;display:flex;gap:2px}
+.stars svg{width:20px;height:20px}
+.hint{font-size:13.5px;color:var(--mut);margin-top:2px}
+.ans{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.bruch{display:flex;flex-direction:column;align-items:center;gap:5px}
+.bruch input{width:66px;height:44px;font:800 20px "Noto Sans",sans-serif;text-align:center;border:1.5px dashed #b9c2cd;border-radius:10px;background:var(--cream2);color:var(--ink)}
+.bruch .bar{width:74px;height:3px;background:var(--ink);border-radius:2px}
+.go{background:var(--navy);color:#fff;font-weight:800;padding:0 20px}
+.gh{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:700;padding:0 14px}
+.msg{margin-top:12px;border-radius:12px;padding:10px 14px;font-size:14.5px;display:none;border-left:5px solid}
+.msg.on{display:block}
+.msg.good{background:light-dark(#e6f5ef,#12302a);border-color:var(--ok)}
+.msg.try{background:light-dark(#fdecee,#341b20);border-color:#e45866}
+.msg.info{background:var(--cream2);border-color:var(--gold)}
+.msg .gh{margin-top:8px}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-width:480px){.task{flex-direction:column;gap:10px}.tn{width:38px;height:38px;font-size:17px}}
+.summary{margin-top:16px;border-radius:16px;padding:16px 18px;background:var(--cream2);border:1.5px solid var(--c)}
+.summary h4{margin:0 0 4px;font-size:19px;color:var(--c)}
+.summary p{margin:4px 0;font-size:14.5px}
+</style>
+
+<style>
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.badge{border:1.5px dashed var(--line);border-radius:14px;padding:12px;text-align:center;font-size:13px;color:var(--mut)}
+.be{display:block;font-size:34px;line-height:1.2;margin-bottom:4px;filter:grayscale(1);opacity:.35}
+.badge.got{border:1.5px solid var(--gold);background:var(--cream2);color:var(--ink)}
+.badge.got .be{filter:none;opacity:1}
+.badge b{display:block;font-size:14.5px;color:var(--ink)}
+.unl{display:grid;gap:8px}
+.u{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;flex-wrap:wrap;font-size:14px}
+.u .lk{font-weight:800;width:56px;color:var(--mut)}
+.u.got{border-color:var(--gold);background:var(--cream2)}
+.u.got .lk{color:#d08a2c}
+.u .t{flex:1 1 180px}
+.fun{background:var(--cream);border-radius:16px;text-align:center;font-weight:800;font-size:18px;color:var(--navy);padding:16px;margin-top:22px}
+:root[data-theme=dark] .fun{color:var(--gold)}
+.ftr{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:22px;font-size:13px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:var(--navy);color:#fff;padding:12px 22px;border-radius:14px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s;z-index:20;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+.cf{position:fixed;top:-12px;width:9px;height:13px;border-radius:2px;z-index:30;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+</style>
+<h3 class="sec">DEINE SHOW-BELOHNUNGEN</h3>
+<div class="bgrid" id="badges"></div>
+<h3 class="sec">ÜBERRASCHUNGEN MIT SPOTLIGHT-PUNKTEN</h3>
+<div class="unl" id="unlocks"></div>
+<div class="fun">Viel Spaß auf der Brüche-Bühne! 🎭✨</div>
+<div class="ftr"><b>SHOW-REGEL: Erst lesen, dann denken, dann rechnen.</b><button class="gh" id="resetAll">Alles neu starten</button></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const RC=['#1673a8','#c93a4a','#7b57c0','#1f7a5f'];
+const ROUNDS=[
+{e:'🍕',t:'Gleichnamige Brüche',why:'Der Nenner zeigt die Größe der Teile. Bei gleichem Nenner sind die Teile gleich groß und können direkt zusammengezählt werden.',
+ steps:['Prüfe: Beide Nenner sind gleich.','Addiere oder subtrahiere die Zähler.','Behalte den Nenner bei.','Kürze das Ergebnis, wenn möglich.'],
+ ex:['7/10 − 3/10','Zähler: 7 − 3 = 4','4/10 = 2/5'],merke:'MERKE: Gleicher Nenner = Zähler rechnen, Nenner behalten. Danach prüfen, ob du kürzen kannst.',badge:'Gleichnamig-Star',know:'Bei gleichem Nenner rechnest du nur mit den Zählern.'},
+{e:'🧩',t:'Ungleichnamige Brüche',why:'Bei verschiedenen Nennern sind die Teile unterschiedlich groß. Deshalb musst du die Brüche zuerst gleichnamig machen.',
+ steps:['Finde den Hauptnenner: Zähle die Reihe des größeren Nenners, bis der andere hineinpasst.','Rechne für jeden Bruch: Hauptnenner : Nenner = Erweiterungszahl.','Multipliziere Zähler und Nenner mit dieser Zahl.','Rechne die Zähler. Der Nenner bleibt. Kürze, wenn möglich.'],
+ ex:['1/4 + 3/8','Hauptnenner: 8','8 : 4 = 2, also 1/4 = 2/8','2/8 + 3/8 = 5/8'],merke:'MERKE: Erst den gemeinsamen Nenner finden, dann jeden Bruch passend erweitern. Manchmal musst du beide Brüche erweitern.',badge:'Hauptnenner-Profi',know:'Du findest den Hauptnenner und erweiterst passend.'},
+{e:'🚀',t:'Brüche multiplizieren',why:'Beim Multiplizieren brauchst du keinen gemeinsamen Nenner. Du rechnest oben mit oben und unten mit unten.',
+ steps:['Ganze Zahl? Schreibe sie als Bruch: 4 = 4/1.','Multipliziere die Zähler miteinander.','Multipliziere die Nenner miteinander.','Kürze das Ergebnis, wenn möglich.'],
+ ex:['2/3 · 3/5','Zähler: 2 · 3 = 6','Nenner: 3 · 5 = 15','6/15 = 2/5'],merke:'MERKE: Oben mal oben, unten mal unten. Danach kürzen.',badge:'Mal-Meister',know:'Du rechnest oben mal oben und unten mal unten.'},
+{e:'🔄',t:'Brüche dividieren',why:'Durch einen Bruch teilen bedeutet: mit seinem Kehrwert multiplizieren. Nur der zweite Bruch wird umgedreht.',
+ steps:['Bilde den Kehrwert des zweiten Bruchs.','Ersetze : durch ·.','Multipliziere Zähler mit Zähler und Nenner mit Nenner.','Kürze das Ergebnis, wenn möglich.'],
+ ex:['3/4 : 2/3','Kehrwert von 2/3 ist 3/2','3/4 · 3/2 = 9/8'],merke:'MERKE: Nur den zweiten Bruch umdrehen, dann multiplizieren.',badge:'Kehrwert-Held',know:'Du drehst nur den zweiten Bruch um und multiplizierst.'}];
+
+const T=[
+{r:0,q:'2/7 + 3/7',p:[2,7,3,7],op:'+',a:[5,7],tips:['Die Nenner sind gleich. Rechne nur mit den Zählern.','2 + 3 = ? Der Nenner 7 bleibt.'],way:'2/7 + 3/7 = 5/7. Kürzen geht nicht.',praise:'Nenner behalten, Zähler addiert. Genau so!'},
+{r:0,q:'5/9 + 1/9',p:[5,9,1,9],op:'+',a:[2,3],red:1,tips:['Zähler addieren, Nenner behalten.','5 + 1 = 6, also 6/9. Kannst du durch 3 kürzen?'],way:'5/9 + 1/9 = 6/9 = 2/3 (gekürzt mit 3).',praise:'Super, und sogar richtig gekürzt!'},
+{r:0,q:'9/10 − 3/10',p:[9,10,3,10],op:'-',a:[3,5],red:1,tips:['Gleicher Nenner: nur die Zähler subtrahieren.','9 − 3 = 6, also 6/10. Durch welche Zahl kannst du 6 und 10 teilen?'],way:'9/10 − 3/10 = 6/10 = 3/5 (gekürzt mit 2).',praise:'Subtrahiert und gekürzt. Stark!'},
+{r:0,q:'11/12 − 5/12',p:[11,12,5,12],op:'-',a:[1,2],red:1,tips:['Zähler subtrahieren, Nenner 12 bleibt.','11 − 5 = 6, also 6/12. Das ist genau die Hälfte!'],way:'11/12 − 5/12 = 6/12 = 1/2 (gekürzt mit 6).',praise:'Du hast bis ganz zum Ende gekürzt. Klasse!'},
+{r:1,q:'1/2 + 3/8',p:[1,2,3,8],op:'+',a:[7,8],tips:['Der Hauptnenner ist 8. Womit musst du 1/2 erweitern?','8 : 2 = 4, also 1/2 = 4/8. Jetzt 4/8 + 3/8.'],way:'1/2 = 4/8. Dann 4/8 + 3/8 = 7/8.',praise:'Gleichnamig gemacht und addiert. Perfekt!'},
+{r:1,q:'2/3 + 1/6',p:[2,3,1,6],op:'+',a:[5,6],tips:['Zähle die 6er-Reihe: Passt die 3 schon in 6?','2/3 = 4/6. Jetzt 4/6 + 1/6.'],way:'2/3 = 4/6. Dann 4/6 + 1/6 = 5/6.',praise:'Den Hauptnenner hast du sicher gefunden!'},
+{r:1,q:'5/6 − 1/4',p:[5,6,1,4],op:'-',a:[7,12],tips:['6er-Reihe: 6, 12 … Passt die 4 in 12? Dann ist 12 der Hauptnenner.','5/6 = 10/12 und 1/4 = 3/12. Jetzt 10/12 − 3/12.'],way:'Hauptnenner 12: 5/6 = 10/12, 1/4 = 3/12. Dann 10/12 − 3/12 = 7/12.',praise:'Beide Brüche erweitert. Das war schon schwierig!'},
+{r:1,q:'7/8 − 1/3',p:[7,8,1,3],op:'-',a:[13,24],tips:['8er-Reihe: 8, 16, 24 … Wo passt auch die 3 hinein?','7/8 = 21/24 und 1/3 = 8/24. Jetzt 21/24 − 8/24.'],way:'Hauptnenner 24: 7/8 = 21/24, 1/3 = 8/24. Dann 21/24 − 8/24 = 13/24.',praise:'Hauptnenner 24 gefunden. Profi-Niveau!'},
+{r:2,q:'3/4 · 2/7',p:[3,4,2,7],op:'*',a:[3,14],red:1,tips:['Oben mal oben, unten mal unten.','3 · 2 = 6 und 4 · 7 = 28. Kannst du 6/28 kürzen?'],way:'3/4 · 2/7 = 6/28 = 3/14 (gekürzt mit 2).',praise:'Multipliziert und gekürzt. Sehr sauber!'},
+{r:2,q:'4 · 3/8',p:[4,1,3,8],op:'*',a:[3,2],red:1,mix:1,tips:['Schreibe 4 als Bruch: 4 = 4/1.','4/1 · 3/8 = 12/8. Kürze mit 4.'],way:'4/1 · 3/8 = 12/8 = 3/2.',praise:'Ganze Zahl als Bruch geschrieben. Genau richtig!'},
+{r:2,q:'5/6 · 9/10',p:[5,6,9,10],op:'*',a:[3,4],red:1,tips:['Zähler mal Zähler, Nenner mal Nenner.','5 · 9 = 45 und 6 · 10 = 60. Kürze 45/60 mit 15.'],way:'5/6 · 9/10 = 45/60 = 3/4 (gekürzt mit 15).',praise:'Große Zahlen, trotzdem richtig gekürzt. Wow!'},
+{r:2,word:1,q:'Für ein Rezept braucht man 3/4 Tasse Haferflocken. Du bereitest die Hälfte des Rezepts zu. Wie viele Tassen Haferflocken brauchst du? 🥣',p:[3,4,1,2],op:'*',a:[3,8],tips:['Die Hälfte von etwas bedeutet: · 1/2.','Rechne 3/4 · 1/2.'],way:'3/4 · 1/2 = 3/8. Antwort: Ich brauche 3/8 Tasse Haferflocken.',praise:'Aus dem Text die richtige Rechnung gemacht. Detektivarbeit!'},
+{r:3,q:'5/6 : 2',p:[5,6,2,1],op:':',a:[5,12],tips:['2 = 2/1. Was ist der Kehrwert von 2/1?','Der Kehrwert ist 1/2. Rechne 5/6 · 1/2.'],way:'5/6 : 2 = 5/6 · 1/2 = 5/12.',praise:'Kehrwert gebildet und multipliziert. Top!'},
+{r:3,q:'5/6 : 2/3',p:[5,6,2,3],op:':',a:[5,4],red:1,mix:1,tips:['Drehe nur den zweiten Bruch um: 2/3 wird 3/2.','5/6 · 3/2 = 15/12. Kürze mit 3.'],way:'5/6 · 3/2 = 15/12 = 5/4.',praise:'Nur den zweiten Bruch umgedreht. Genau so!'},
+{r:3,q:'2 : 4/5',p:[2,1,4,5],op:':',a:[5,2],red:1,mix:1,tips:['Schreibe 2 als 2/1 und bilde den Kehrwert von 4/5.','2/1 · 5/4 = 10/4. Kürze mit 2.'],way:'2/1 · 5/4 = 10/4 = 5/2.',praise:'Ganze Zahl durch Bruch. Das sitzt!'},
+{r:3,word:1,int:1,q:'In einer Flasche sind 3/4 Liter Saft. Ein Glas fasst 1/8 Liter. Wie viele volle Gläser kannst du füllen? 🧃',p:[3,4,1,8],op:':',a:[6,1],tips:['Wie oft passt 1/8 in 3/4? Das ist eine Division.','3/4 : 1/8 = 3/4 · 8/1 = 24/4. Wie viel ist das?'],way:'3/4 : 1/8 = 3/4 · 8/1 = 24/4 = 6. Antwort: Ich kann 6 volle Gläser füllen.',praise:'Division im Alltag erkannt. Großartig!'}];
+T.forEach((t,i)=>t.id=i+1);
+
+const BADGES=[...ROUNDS.map((r,i)=>({k:'r'+i,e:['⭐','🧩','🚀','🔄'][i],n:r.badge,d:'Alle 4 Aufgaben von Runde '+(i+1)+' gelöst'})),
+ {k:'kurz',e:'✂️',n:'Kürz-Profi',d:'5 Aufgaben mit Kürzen gelöst'},{k:'dran',e:'💪',n:'Dranbleiber',d:'3 Aufgaben nach einem Fehler geschafft'},
+ {k:'text',e:'🔍',n:'Text-Detektiv',d:'Beide Textaufgaben gelöst'},{k:'fin',e:'🏆',n:'Show-Finale',d:'Alle 16 Aufgaben gelöst'}];
+const UNL=[{p:30,e:'💡',n:'Bühnenlicht',d:'Die Show ist eröffnet! Dein Name gehört auf die Bühne.'},{p:70,e:'🎵',n:'Show-Melodie',d:'Deine eigene kleine Show-Melodie.',mel:0},
+ {p:110,e:'✨',n:'Goldenes Konfetti',d:'Ab jetzt regnet es goldenes Konfetti.'},{p:150,e:'🎺',n:'Finale-Fanfare',d:'Die große Fanfare für dein Finale.',mel:1}];
+
+const K='bruecheShow2';let S={t:{},seen:[]};
+try{const x=JSON.parse(localStorage.getItem(K));if(x&&x.t)S=x;}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const st=id=>S.t[id]||(S.t[id]={s:0,tr:0,h:0,pts:0});
+let cur=0;
+
+const fr=s=>s.replace(/(\d+)\/(\d+)/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);const lcm=(a,b)=>a*b/gcd(a,b);
+const eq=(x,y)=>x[0]*y[1]===y[0]*x[1];
+const CEL=['🎉','🥳','🌟','👏','✨','🏆','🎊'];const star='<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="FILL"/></svg>';
+const medal=c=>`<svg viewBox="0 0 48 48"><path d="M16 2h6l4 14h-6zM32 2h-6l-4 14h6z" fill="${c}" opacity=".7"/><circle cx="24" cy="30" r="14" fill="${c}"/><circle cx="24" cy="30" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M24 24l1.8 3.8 4.2.4-3.2 2.8 1 4.1L24 33l-3.8 2.1 1-4.1-3.2-2.8 4.2-.4z" fill="#fff"/></svg>`;
+const total=()=>T.reduce((s,t)=>s+(st(t.id).pts||0),0);
+
+function tabs(){
+  document.getElementById('tabs').innerHTML=ROUNDS.map((r,i)=>{
+    const n=T.filter(t=>t.r===i&&st(t.id).s===1).length;
+    return `<button class="pc" role="tab" aria-selected="${i===cur}" style="--c:${RC[i]}" data-r="${i}"><span class="rp">RUNDE ${i+1}</span><b>${r.e} ${r.t}</b><span class="cnt ${n===4?'full':''}">${n===4?'✓ ':''}${n}/4</span></button>`}).join('');
+}
+function starCount(t){const x=st(t.id);return x.s===1?(x.pts>=10?3:2):0}
+function stars(t){const n=starCount(t);return [0,1,2].map(i=>star.replace('FILL',i<n?'#f6b25e':'var(--line)')).join('')}
+function taskHTML(t){
+  const x=st(t.id),c=RC[t.r];
+  const ph=t.int?'Schreibe nur die Zahl oben. Unten darf leer bleiben.':t.word?'Schreibe dein Ergebnis als Bruch.':(t.red?'Kürze das Ergebnis, wenn möglich.':'Schreibe dein Ergebnis als Bruch.');
+  return `<article class="task ${x.s===1?'done':x.s===2?'shown':''}" id="t${t.id}"><div class="tn" style="background:${c}">${t.id}</div><div class="tb">
+  <div class="top"><div class="q ${t.word?'word':''}">${fr(t.q)}${t.word?'':' ='}</div><div class="stars" role="img" aria-label="${starCount(t)} von 3 Sternen">${stars(t)}</div></div>
+  ${x.s?'':`<div class="hint">${ph}</div><div class="ans"><div class="bruch"><input inputmode="numeric" maxlength="5" aria-label="Zähler" id="n${t.id}"><div class="bar"></div><input inputmode="numeric" maxlength="3" aria-label="Nenner" id="d${t.id}"></div>
+   <button class="go" data-a="check" data-t="${t.id}">Prüfen</button>
+   <button class="gh" data-a="tip" data-t="${t.id}">💡 Tipp</button>
+   ${x.tr>=2?`<button class="gh" data-a="way" data-t="${t.id}">🗺️ Lösungsweg</button>`:''}</div>`}
+  <div class="msg small" id="m${t.id}"></div>
+  ${x.s?`<div class="msg on small ${x.s===1?'good':'info'}">${x.s===1?`<b>${CEL[t.id%CEL.length]} Geschafft! ${CEL[(t.id+3)%CEL.length]}</b> ${fr(t.praise)}<br>${fr(t.way)}`:`<b>🗺️ Lösungsweg:</b> ${fr(t.way)}<br>Schau ihn dir in Ruhe an und probiere es später noch einmal.`}<br><button class="gh" data-a="redo" data-t="${t.id}">🔁 Nochmal üben</button></div>`:''}
+  </div></article>`;
+}
+function summary(i){
+  const ts=T.filter(t=>t.r===i);if(!ts.every(t=>st(t.id).s))return '';
+  const solved=ts.filter(t=>st(t.id).s===1),first=solved.filter(t=>st(t.id).pts>=10).length;
+  const h=first>=3?'🌟 Das kannst du schon richtig gut! 🏆':solved.length>=3?'🚀 Fast geschafft!':'🌱 Das üben wir noch.';
+  const p=first>=3?'Super verstanden: '+ROUNDS[i].know:solved.length>=3?'Du bist auf einem guten Weg. Wiederhole die Aufgaben mit weniger Sternen.':'Schau dir die Erklärung oben noch einmal an und probiere die Aufgaben erneut. Jeder Versuch macht dich sicherer.';
+  return `<div class="summary" style="--c:${RC[i]}"><h4>${h}</h4><p>${p}</p><p>Beim ersten Versuch richtig: ${first} von 4</p><button class="gh" data-a="rround">Runde neu starten</button></div>`;
+}
+function render(){
+  const r=ROUNDS[cur],c=RC[cur];
+  document.getElementById('main').innerHTML=`<div class="rh"><span class="rp" style="--c:${c}">RUNDE ${cur+1}</span><h2>${r.t} ${r.e}</h2></div>
+  <div class="box"><div class="why"><span class="kp" style="background:${c}">KURZ ERKLÄRT</span><p>💡 <b>WARUM?</b> ${r.why}</p></div>
+   <div class="cols"><div><div class="lbl">SO GEHST DU VOR</div><ol class="steps small">${r.steps.map((s,i)=>`<li><span class="n" style="background:${c}">${i+1}</span><span>${fr(s)}</span></li>`).join('')}</ol></div>
+   <div class="ex small"><div class="lb" style="color:${c}">✏️ BEISPIEL</div>${r.ex.map(l=>`<div>${fr(l)}</div>`).join('')}</div></div>
+   <div class="merke">${r.merke}</div></div>
+  ${T.filter(t=>t.r===cur).map(taskHTML).join('')}<div id="sum">${summary(cur)}</div>`;
+  tabs();meter();rewards();
+}
+function refresh(id){const el=document.getElementById('t'+id);if(!el)return render();el.outerHTML=taskHTML(T[id-1]);document.getElementById('sum').innerHTML=summary(cur);tabs();meter();rewards()}
+function meter(){
+  const p=total();document.getElementById('pts').textContent=p;
+  document.getElementById('mfill').style.width=Math.min(100,p/160*100)+'%';
+  const n=UNL.find(u=>u.p>p);document.getElementById('next').textContent=n?`Noch ${n.p-p} Punkte bis: ${n.n}`:'Alles freigeschaltet!';
+}
+function earned(){
+  const ok=t=>st(t.id).s===1,g=new Set();
+  ROUNDS.forEach((r,i)=>{if(T.filter(t=>t.r===i).every(ok))g.add('r'+i)});
+  if(T.filter(t=>t.red&&ok(t)).length>=5)g.add('kurz');
+  if(T.filter(t=>ok(t)&&st(t.id).tr>0).length>=3)g.add('dran');
+  if(T.filter(t=>t.word).every(ok))g.add('text');
+  if(T.every(ok))g.add('fin');
+  UNL.forEach((u,i)=>{if(total()>=u.p)g.add('u'+i)});
+  return g;
+}
+function rewards(){
+  const g=earned();
+  document.getElementById('badges').innerHTML=BADGES.map((b,i)=>`<div class="badge ${g.has(b.k)?'got':''}"><span class="be">${b.e}</span><b>${b.n}</b>${b.d}</div>`).join('');
+  document.getElementById('unlocks').innerHTML=UNL.map((u,i)=>`<div class="u ${g.has('u'+i)?'got':''}"><span class="lk">${u.p} P</span><span class="t"><b>${g.has('u'+i)?u.e:'🔒'} ${u.n}</b><br>${g.has('u'+i)?u.d:'Noch gesperrt'}</span>${g.has('u'+i)&&u.mel!=null?`<button class="go" data-a="play" data-m="${u.mel}">Abspielen</button>`:''}</div>`).join('');
+  const nw=[...g].filter(k=>!S.seen.includes(k));
+  if(nw.length){S.seen.push(...nw);save();const k=nw[nw.length-1];
+    const nm=k[0]==='u'?UNL[+k.slice(1)].n:BADGES.find(b=>b.k===k).n;toast((k[0]==='u'?'🎁 Freigeschaltet: ':'🏅 Neues Abzeichen: ')+nm+' 🎉');
+    if(k==='fin'||k==='u3')tune(1);else if(k==='u1')tune(0);}
+}
+let tt;function toast(s){const e=document.getElementById('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3200)}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cols=total()>=110?['#f6b25e','#ffd98e','#e8a23a','#fff1c9']:RC.concat('#f6b25e');
+  for(let i=0;i<40;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%cols.length];d.style.animationDelay=Math.random()*.4+'s';d.style.animationDuration=1.2+Math.random()+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+}
+let AC;function tune(m){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const N=m?[[523,.15],[659,.15],[784,.15],[1047,.3],[784,.15],[1047,.5]]:[[392,.18],[523,.18],[659,.18],[784,.36],[659,.18],[784,.5]];
+  let t=AC.currentTime+.05;N.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9});}catch(e){}
+}
+function msg(id,cls,html){const m=document.getElementById('m'+id);m.className='msg small on '+cls;m.innerHTML=html}
+function diag(t,v){
+  const [a,b,c,d]=t.p;
+  if(t.op==='+'||t.op==='-'){const z=t.op==='+'?a+c:a-c;
+    if(b!==d&&eq(v,[z,b+d]))return 'Achtung: Die Nenner werden nicht zusammengezählt. Mach die Brüche zuerst gleichnamig.';
+    if(b===d&&eq(v,[z,b+d]))return 'Achtung: Den Nenner behältst du bei. Nur die Zähler rechnen.';
+    if(b!==d&&(eq(v,[z,Math.max(b,d)])||eq(v,[z,b*d])||eq(v,[z,lcm(b,d)])))return 'Du hast den Nenner angepasst, aber den Zähler nicht mit erweitert. Zähler und Nenner immer mit derselben Zahl multiplizieren!';}
+  if(t.op==='*'&&b===1&&eq(v,[a*c,a*d]))return 'Denk daran: 4 = 4/1. Der Nenner von 4 ist 1, nicht 4.';
+  if(t.op===':'){if(eq(v,[a*c,b*d]))return 'Du hast multipliziert, ohne den Kehrwert zu bilden. Dreh zuerst den zweiten Bruch um.';
+    if(eq(v,[b*c,a*d]))return 'Fast! Du hast den ersten Bruch umgedreht. Nur der zweite Bruch wird umgedreht.';}
+  return '';
+}
+function check(id){
+  const t=T[id-1],x=st(id);let n=document.getElementById('n'+id).value.trim(),d=document.getElementById('d'+id).value.trim();
+  if(n.includes('/')){[n,d]=n.split('/').map(s=>s.trim())}
+  const num=s=>/^\d+$/.test(s);
+  if(!n&&!d)return msg(id,'info','Schreibe zuerst dein Ergebnis in den Bruch.');
+  if(!num(n)||(d&&!num(d)))return msg(id,'info','Schreibe oben den Zähler und unten den Nenner, nur Zahlen.');
+  if(!d&&!t.int)return msg(id,'info','Unten fehlt noch der Nenner.');
+  if(d==='0')return msg(id,'info','Der Nenner darf nicht 0 sein.');
+  const N=+n,D=d?+d:1,v=[N,D];
+  if(eq(v,t.a)){
+    if(gcd(N,D)>1&&D!==1)return msg(id,'info','<b>✂️ Richtig gerechnet!</b> Jetzt noch kürzen. Durch welche Zahl kannst du Zähler und Nenner teilen?');
+    x.s=1;x.pts=6+(x.tr===0&&x.h===0?4:0)+(x.tr>0?2:0);save();confetti();refresh(id);
+    if(t.mix)msg(id,'good',fr(`<b>🎉 Richtig!</b> Profi-Tipp: Als gemischte Zahl ist ${N}/${D} = ${Math.floor(N/D)} ${N%D}/${D}.`));
+    document.getElementById('t'+id).scrollIntoView({block:'nearest',behavior:'smooth'});return;
+  }
+  x.tr++;save();
+  const dg=diag(t,v),enc=['🙂 Noch nicht ganz. Versuchen gehört dazu!','🔎 Fast! Fehler zeigen dir, wo du genauer hinschauen kannst.','💪 Bleib dran, du schaffst das!'][Math.min(x.tr-1,2)];
+  const more=x.tr>=2?' Schau dir die Erklärung oben noch einmal an, oder öffne den Lösungsweg.':' Ein Tipp hilft dir weiter.';
+  refresh(id);document.getElementById('n'+id).value=n;document.getElementById('d'+id).value=d;
+  const el=document.getElementById('t'+id);el.classList.add('shake');
+  msg(id,'try',`<b>${enc}</b> ${fr(dg)}${more}`);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.r){cur=+b.dataset.r;render();document.querySelector('.rh').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const a=b.dataset.a,id=+b.dataset.t,x=id?st(id):null;
+  if(a==='check')check(id);
+  else if(a==='tip'){const t=T[id-1],i=Math.min(x.h,1);x.h=Math.max(x.h,i+1);save();const k=[document.getElementById('n'+id).value,document.getElementById('d'+id).value];refresh(id);document.getElementById('n'+id).value=k[0];document.getElementById('d'+id).value=k[1];msg(id,'info','<b>💡 Tipp '+(i+1)+':</b> '+fr(t.tips[i]))}
+  else if(a==='way'){x.s=2;x.pts=0;save();refresh(id)}
+  else if(a==='redo'){S.t[id]={s:0,tr:0,h:0,pts:0};save();refresh(id);document.getElementById('n'+id).focus()}
+  else if(a==='rround'){T.filter(t=>t.r===cur).forEach(t=>S.t[t.id]={s:0,tr:0,h:0,pts:0});save();render()}
+  else if(a==='play')tune(+b.dataset.m);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){const id=+e.target.id.slice(1);if(id)check(id)}});
+const ra=document.getElementById('resetAll');
+ra.addEventListener('click',()=>{if(ra.dataset.sure){S={t:{},seen:[]};save();delete ra.dataset.sure;ra.textContent='Alles neu starten';cur=0;render();toast('🎬 Neue Show, neues Glück!')}else{ra.dataset.sure=1;ra.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{delete ra.dataset.sure;ra.textContent='Alles neu starten'},4000)}});
+render();
+}
+</script>
+</body>
+</html>

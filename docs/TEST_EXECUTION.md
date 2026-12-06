@@ -2,8 +2,9 @@
 
 ## Automated regression
 
-- Results of the first CI run in this repository are added after the run.
-- Local run before publishing: **29 passed, 0 failed** (Chromium).
+- [App revision 2103af8](https://github.com/eboekenh/fractions-self-check/commit/2103af8), [CI run 47667542516](https://github.com/eboekenh/fractions-self-check/actions/runs/47667542516).
+- **29 passed, 0 failed** (18.7 s, Chromium, Node 22). Runs against a local server, not the hosted URL.
+- GitHub Pages deployment of the same revision succeeded; the live page loads with the expected title.
 
 ## Findings fixed during testing
 

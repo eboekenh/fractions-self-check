@@ -1,9 +1,9 @@
-# Test execution report — 2026-12-06
+# Test execution report — 2026-12-07
 
 ## Automated regression
 
-- [App revision 2103af8](https://github.com/eboekenh/fractions-self-check/commit/2103af8), [CI run 47667542516](https://github.com/eboekenh/fractions-self-check/actions/runs/47667542516).
-- **29 passed, 0 failed** (18.7 s, Chromium, Node 22). Runs against a local server, not the hosted URL.
+- [App revision 40b6930](https://github.com/eboekenh/fractions-self-check/commit/40b6930), [CI run 47720034318](https://github.com/eboekenh/fractions-self-check/actions/runs/47720034318).
+- **31 passed, 0 failed** (24.5 s, Chromium, Node 22). Runs against a local server, not the hosted URL.
 - GitHub Pages deployment of the same revision succeeded; the live page loads with the expected title.
 
 ## Findings fixed during testing

@@ -2,8 +2,8 @@
 
 ## Automated regression
 
-- [App revision 40b6930](https://github.com/eboekenh/fractions-self-check/commit/40b6930), [CI run 47720034318](https://github.com/eboekenh/fractions-self-check/actions/runs/47720034318).
-- **31 passed, 0 failed** (24.5 s, Chromium, Node 22). Runs against a local server, not the hosted URL.
+- [App revision d97e013](https://github.com/eboekenh/fractions-self-check/commit/d97e013), [CI run 47720699811](https://github.com/eboekenh/fractions-self-check/actions/runs/47720699811).
+- **32 passed, 0 failed** (26.3 s, Chromium, Node 22). Runs against a local server, not the hosted URL. Sound output itself is not checked automatically.
 - GitHub Pages deployment of the same revision succeeded; the live page loads with the expected title.
 
 ## Findings fixed during testing

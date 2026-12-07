@@ -194,8 +194,8 @@ T.forEach((t,i)=>t.id=i+1);
 const BADGES=[...ROUNDS.map((r,i)=>({k:'r'+i,e:['⭐','🧩','🚀','🔄'][i],n:r.badge,d:'Alle 4 Aufgaben von Runde '+(i+1)+' gelöst'})),
  {k:'kurz',e:'✂️',n:'Kürz-Profi',d:'5 Aufgaben mit Kürzen gelöst'},{k:'dran',e:'💪',n:'Dranbleiber',d:'3 Aufgaben nach einem Fehler geschafft'},
  {k:'text',e:'🔍',n:'Text-Detektiv',d:'Beide Textaufgaben gelöst'},{k:'fin',e:'🏆',n:'Show-Finale',d:'Alle 16 Aufgaben gelöst'}];
-const UNL=[{p:30,e:'💡',n:'Bühnenlicht',d:'Die Show ist eröffnet! Dein Name gehört auf die Bühne.'},{p:70,e:'🎵',n:'Show-Melodie',d:'Deine eigene kleine Show-Melodie.',mel:0},
- {p:110,e:'✨',n:'Goldenes Konfetti',d:'Ab jetzt regnet es goldenes Konfetti.'},{p:150,e:'🎺',n:'Finale-Fanfare',d:'Die große Fanfare für dein Finale.',mel:1}];
+const UNL=[{p:30,e:'💡',n:'Bühnenlicht',d:'Die Show ist eröffnet! Dein Name gehört auf die Bühne.'},{p:60,e:'🎵',n:'Show-Melodie',d:'Deine eigene kleine Show-Melodie.',mel:0},
+ {p:90,e:'✨',n:'Goldenes Konfetti',d:'Ab jetzt regnet es goldenes Konfetti.'},{all:1,e:'🎺',n:'Finale-Fanfare',d:'Die große Fanfare für dein Finale.',mel:1}];
 
 const K='bruecheShow2';let S={t:{},seen:[]};
 try{const x=JSON.parse(localStorage.getItem(K));if(x&&x.t)S=x;}catch(e){}
@@ -227,7 +227,7 @@ function taskHTML(t){
    <button class="gh" data-a="tip" data-t="${t.id}">💡 Tipp</button>
    ${x.tr>=2?`<button class="gh" data-a="way" data-t="${t.id}">🗺️ Lösungsweg</button>`:''}</div>`}
   <div class="msg small" id="m${t.id}"></div>
-  ${x.s?`<div class="msg on small ${x.s===1?'good':'info'}">${x.s===1?`<b>${CEL[t.id%CEL.length]} Geschafft! ${CEL[(t.id+3)%CEL.length]}</b> ${fr(t.praise)}<br>${fr(t.way)}`:`<b>🗺️ Lösungsweg:</b> ${fr(t.way)}<br>Schau ihn dir in Ruhe an und probiere es später noch einmal.`}<br><button class="gh" data-a="redo" data-t="${t.id}">🔁 Nochmal üben</button></div>`:''}
+  ${x.s?`<div class="msg on small ${x.s===1?'good':'info'}">${x.s===1?`<b>${CEL[t.id%CEL.length]} Geschafft! ${CEL[(t.id+3)%CEL.length]}</b> ${fr(t.praise)}<br>${fr(t.way)}`:`<b>🗺️ Lösungsweg:</b> ${fr(t.way)}<br>Schau ihn dir in Ruhe an und probiere es später noch einmal.`}<br><button class="gh" data-a="redo" data-t="${t.id}">${x.s===1&&x.pts<10?'⭐ Nochmal für 3 Sterne':'🔁 Nochmal üben'}</button></div>`:''}
   </div></article>`;
 }
 function summary(i){
@@ -251,7 +251,7 @@ function refresh(id){const el=document.getElementById('t'+id);if(!el)return rend
 function meter(){
   const p=total();document.getElementById('pts').textContent=p;
   document.getElementById('mfill').style.width=Math.min(100,p/160*100)+'%';
-  const n=UNL.find(u=>u.p>p);document.getElementById('next').textContent=n?`Noch ${n.p-p} Punkte bis: ${n.n}`:'Alles freigeschaltet!';
+  const n=UNL.find(u=>u.p&&u.p>p),left=T.filter(t=>st(t.id).s!==1).length;document.getElementById('next').textContent=n?`Noch ${n.p-p} Punkte bis: ${n.n}`:left?`Noch ${left} ${left===1?'Aufgabe':'Aufgaben'} bis zur Finale-Fanfare`:'Alles freigeschaltet!';
 }
 function earned(){
   const ok=t=>st(t.id).s===1,g=new Set();
@@ -260,13 +260,13 @@ function earned(){
   if(T.filter(t=>ok(t)&&st(t.id).tr>0).length>=3)g.add('dran');
   if(T.filter(t=>t.word).every(ok))g.add('text');
   if(T.every(ok))g.add('fin');
-  UNL.forEach((u,i)=>{if(total()>=u.p)g.add('u'+i)});
+  UNL.forEach((u,i)=>{if(u.all?T.every(ok):total()>=u.p)g.add('u'+i)});
   return g;
 }
 function rewards(){
   const g=earned();
   document.getElementById('badges').innerHTML=BADGES.map((b,i)=>`<div class="badge ${g.has(b.k)?'got':''}"><span class="be">${b.e}</span><b>${b.n}</b>${b.d}</div>`).join('');
-  document.getElementById('unlocks').innerHTML=UNL.map((u,i)=>`<div class="u ${g.has('u'+i)?'got':''}"><span class="lk">${u.p} P</span><span class="t"><b>${g.has('u'+i)?u.e:'🔒'} ${u.n}</b><br>${g.has('u'+i)?u.d:'Noch gesperrt'}</span>${g.has('u'+i)&&u.mel!=null?`<button class="go" data-a="play" data-m="${u.mel}">Abspielen</button>`:''}</div>`).join('');
+  document.getElementById('unlocks').innerHTML=UNL.map((u,i)=>`<div class="u ${g.has('u'+i)?'got':''}"><span class="lk">${u.all?'16/16':u.p+' P'}</span><span class="t"><b>${g.has('u'+i)?u.e:'🔒'} ${u.n}</b><br>${g.has('u'+i)?u.d:'Noch gesperrt'}</span>${g.has('u'+i)&&u.mel!=null?`<button class="go" data-a="play" data-m="${u.mel}">Abspielen</button>`:''}</div>`).join('');
   const nw=[...g].filter(k=>!S.seen.includes(k));
   if(nw.length){S.seen.push(...nw);save();const k=nw[nw.length-1];
     const nm=k[0]==='u'?UNL[+k.slice(1)].n:BADGES.find(b=>b.k===k).n;toast((k[0]==='u'?'🎁 Freigeschaltet: ':'🏅 Neues Abzeichen: ')+nm+' 🎉');
@@ -275,7 +275,7 @@ function rewards(){
 let tt;function toast(s){const e=document.getElementById('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3200)}
 function confetti(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const cols=total()>=110?['#f6b25e','#ffd98e','#e8a23a','#fff1c9']:RC.concat('#f6b25e');
+  const cols=total()>=UNL[2].p?['#f6b25e','#ffd98e','#e8a23a','#fff1c9']:RC.concat('#f6b25e');
   for(let i=0;i<40;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%cols.length];d.style.animationDelay=Math.random()*.4+'s';d.style.animationDuration=1.2+Math.random()+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
 }
 let AC;function tune(m){

@@ -21,7 +21,7 @@ The [Playwright suite](../tests/app.spec.js) runs through [GitHub Actions](https
 | Mistake diagnosis | Six typical wrong answers get their specific explanation and the input stays in the boxes. |
 | Help | Two tip levels; tip lowers reward to 2 stars; persistence bonus; solution path only after two mistakes, then "Nochmal üben". |
 | Several tasks | A tip or check on one task does not reset input or feedback on the others. |
-| Rewards and progress | Round summary and badge; first surprise at 30 points with toast; progress survives reload; reset needs a second tap. |
+| Rewards and progress | Finale unlocks after all 16 tasks even with tips and mistakes; a task solved with help can be repeated for 3 stars; round summary and badge; first surprise at 30 points with toast; progress survives reload; reset needs a second tap. |
 | Robustness and accessibility | Works with blocked storage; no horizontal scrolling at 375 and 768 px in all rounds; keyboard-only answer flow; axe WCAG 2 A/AA scan. The axe scan does not certify full accessibility. |
 
 Acceptance criteria and their tests are mapped in [PRODUCT.md](PRODUCT.md).

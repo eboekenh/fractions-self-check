@@ -76,6 +76,19 @@ test.describe('checking answers', () => {
     await expect(page.locator('#next')).toHaveText('Alles freigeschaltet!');
   });
 
+  test('solving all 16 tasks unlocks the finale even when tips and mistakes were used', async ({ page }) => {
+    for (const [id, value] of Object.entries(KEY)) {
+      await openRound(page, roundOf(+id));
+      if (+id % 3 === 0) await page.click(`[data-a="tip"][data-t="${id}"]`);
+      if (+id % 5 === 0) await answer(page, +id, '1/9');
+      await answer(page, +id, value);
+    }
+    expect(Number(await page.locator('#pts').textContent())).toBeLessThan(150);
+    await expect(page.locator('#unlocks .u.got', { hasText: 'Finale-Fanfare' })).toHaveCount(1);
+    await expect(page.locator('#badges .badge.got', { hasText: 'Show-Finale' })).toHaveCount(1);
+    await expect(page.locator('#next')).toHaveText('Alles freigeschaltet!');
+  });
+
   test('a first-try answer earns three stars and ten points', async ({ page }) => {
     await answer(page, 1, '5/7');
     await expect(task(page, 1).locator('.stars svg path[fill="#f6b25e"]')).toHaveCount(3);
@@ -161,6 +174,15 @@ test.describe('help and retry', () => {
     await answer(page, 1, '5/14');
     await answer(page, 1, '5/7');
     await expect(page.locator('#pts')).toHaveText('8');
+  });
+
+  test('a task solved with help can be repeated for three stars', async ({ page }) => {
+    await answer(page, 1, '5/14');
+    await answer(page, 1, '5/7');
+    await page.click('[data-a="redo"][data-t="1"]');
+    await answer(page, 1, '5/7');
+    await expect(page.locator('#pts')).toHaveText('10');
+    await expect(task(page, 1).locator('[data-a="redo"]')).toContainText('Nochmal üben');
   });
 
   test('after two mistakes the solution can be shown, and the task can be practiced again', async ({ page }) => {

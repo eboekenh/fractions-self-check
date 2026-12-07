@@ -54,7 +54,7 @@ These needs are written as user stories and acceptance criteria in [docs/PRODUCT
 | **Instant feedback** | Correct answers get confetti, a specific compliment and the full solution path. Unreduced answers get "Jetzt noch kürzen" and do not count as a mistake. |
 | **Mistake diagnosis** | Recognises typical errors: adding denominators, not expanding the numerator, forgetting that 4 = 4/1, dividing without the reciprocal, flipping the first fraction. |
 | **Step-by-step help** | Two tips per task. The solution path unlocks after two attempts; the task can then be practised again. |
-| **Rewards** | Stars per task, 8 badges for understanding (not speed), and four surprises unlocked with "Spotlight" points, including two short melodies. A persistence badge rewards solving a task after a mistake. |
+| **Rewards** | Stars per task, 8 badges for understanding (not speed), three surprises unlocked with "Spotlight" points (30, 60, 90) and a finale for solving all 16 tasks, including two short melodies. A task solved with help can be repeated for three stars. A persistence badge rewards solving a task after a mistake. |
 | **Round summary** | "Das kannst du schon richtig gut / Fast geschafft / Das üben wir noch", with what was understood. |
 
 | Feedback on a mistake | Round summary and badges |

@@ -231,6 +231,20 @@ test.describe('rewards and progress', () => {
     await expect(page.locator('#toast')).toContainText('Bühnenlicht');
   });
 
+  test('both melodies can be played without errors once unlocked', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    for (const [id, value] of Object.entries(KEY)) {
+      await openRound(page, roundOf(+id));
+      await answer(page, +id, value);
+    }
+    await expect(page.locator('#unlocks [data-a="play"]')).toHaveCount(2);
+    await page.locator('#unlocks [data-a="play"]').nth(0).click();
+    await page.locator('#unlocks [data-a="play"]').nth(1).click();
+    await page.waitForTimeout(500);
+    expect(errors).toEqual([]);
+  });
+
   test('progress survives a reload', async ({ page }) => {
     await answer(page, 1, KEY[1]);
     await page.reload();
